@@ -1,27 +1,25 @@
 # Mini Courier Planner
 ## Design and Analysis of Algorithms — Capstone Project
 
-**Student name:** [Enter your name]  
-**Roll number:** [Enter roll number]  
-**University / course:** [Enter official details]  
-**Submission date:** [Enter date]
+**Student name:** Sameer Mishra  
+**Roll number:** 2501420044  
+**Course:** Design and Analysis of Algorithms (DAA) — Capstone Project  
+**Submission date:** 2026-12-05  
 
-> Report draft: verify all code and results; replace screenshot placeholders with evidence from your own execution. Update the benchmark commentary/table if you rerun the tests. Disclose assistance as required by your course.
+## 1. Introduction and Problem Statement
 
-## 1. Introduction and problem statement
+Courier companies must prioritize parcels according to delivery urgency, account for limited vehicle capacity, and plan the journey through a network of customer locations. This project combines fundamental Design and Analysis of Algorithms (DAA) techniques into a single Python program (`main.py`) that generates a sorted parcel list, an optimized loading plan, shortest paths between stops, and an approximate closed delivery tour.
 
-Courier companies must prioritize parcels according to delivery urgency, account for limited vehicle capacity, and plan the journey through a network of customer locations. This project combines fundamental DAA techniques into a single Python program that generates a sorted parcel list, an optimized loading plan and an approximate delivery tour.
+## 2. Phase 1 — Courier Problem Design and Planning
 
-## 2. Phase 1 — Problem design and planning
-
-The parcel model contains a unique identifier, positive integer weight (kg), a non-negative priority score, deadline in days, and a destination node. A weighted undirected adjacency list represents the road network. Node 0 is the depot. The sample dataset contains eight parcels, seven locations and twelve roads; the vehicle carries at most 16 kg. All road weights are non-negative.
+The parcel model (`Parcel` in `data.py`) contains a unique identifier (`id`), positive integer weight (`weight` in kg), a non-negative `priority` score, `deadline` in days, and a `destination` node ID. A weighted undirected adjacency list (`make_graph`) represents the road network, where node `0` is the `Depot`. The sample dataset (`datasets/sample.json`) contains 8 parcels, 7 locations, and 12 roads; the vehicle carries at most 16 kg. All road weights are non-negative.
 
 The algorithm pipeline is:
 
-1. Merge sort arranges parcels by ascending deadline, breaking ties with higher priority.
-2. 0/1 knapsack uses dynamic programming to find parcels of maximum combined priority within capacity.
-3. Dijkstra computes shortest distances and paths from the depot and each chosen destination.
-4. A nearest-neighbor TSP heuristic visits the closest unvisited delivery stop and returns to the depot.
+1. **Merge sort (`sorting.py`):** arranges parcels by ascending deadline, breaking ties with higher priority.
+2. **0/1 knapsack DP (`packing.py`):** uses dynamic programming to find the subset of parcels with maximum combined priority within vehicle capacity.
+3. **Dijkstra's algorithm (`graph.py`):** computes shortest distances and parent trees from the depot and each chosen destination.
+4. **Nearest-neighbor TSP (`routing.py`):** visits the closest unvisited delivery stop greedily and returns to the depot.
 
 | Algorithm | Why it was chosen | Time complexity |
 |---|---|---|
@@ -30,20 +28,23 @@ The algorithm pipeline is:
 | Dijkstra | Correct shortest paths with non-negative road weights | O((V+E) log V) per source on a simple graph |
 | Nearest-neighbor TSP | Efficient approximate ordering without factorial enumeration | O(k²) after calculating distances |
 
-*Insert Figures 1–2: parcel and graph design output, and pipeline diagram.*
+**Evidence (Phase 1):**
+- Parcel data output: [`screenshots/01_parcel_data.png`](screenshots/01_parcel_data.png)
+- Graph adjacency list output: [`screenshots/02_graph_design.png`](screenshots/02_graph_design.png)
+- System workflow diagram: [`screenshots/03_system_workflow.png`](screenshots/03_system_workflow.png)
 
-## 3. Phase 2 — Package prioritization and box filling
+## 3. Phase 2 — Package Prioritization and Box Filling
 
-Merge sort recursively splits the list, sorts each half, and merges by comparing the deadline and negative priority. Its output is:
+Merge sort recursively splits the list, sorts each half, and merges by comparing `(deadline, -priority)`. Its output on `datasets/sample.json` is:
 
-C103 → C107 → C104 → C101 → C108 → C105 → C102 → C106.
+`C103 -> C107 -> C104 -> C101 -> C108 -> C105 -> C102 -> C106`
 
-For item i and capacity w, DP[i][w] stores the highest achievable combined priority using the first i parcels. The recurrence is:
+For item `i` and capacity `w`, `dp[i][w]` stores the highest achievable combined priority using the first `i` parcels. The recurrence is:
 
-- If the item does not fit: DP[i][w] = DP[i-1][w].
-- Otherwise: DP[i][w] = max(DP[i-1][w], priority[i] + DP[i-1][w-weight[i]]).
+- If the item does not fit (`weight[i] > w`): `dp[i][w] = dp[i-1][w]`.
+- Otherwise: `dp[i][w] = max(dp[i-1][w], priority[i] + dp[i-1][w - weight[i]])`.
 
-The algorithm backtracks through the table to determine the chosen parcel IDs.
+The algorithm backtracks through the 2D table to recover the chosen parcel IDs:
 
 | Parcel | Weight (kg) | Priority |
 |---|---:|---:|
@@ -54,60 +55,81 @@ The algorithm backtracks through the table to determine the chosen parcel IDs.
 | C105 | 2 | 30 |
 | **Total** | **16** | **220** |
 
-The maximum priority is 220 and the vehicle uses all 16 kg of capacity. Exhaustive search also confirms this value for the sample data.
+The maximum priority is **220** and the vehicle uses all **16 / 16 kg** of capacity. Exhaustive search confirms this optimal value.
 
-*Insert Figures 3–5: sorted table, DP table, selected parcel list.*
+**Evidence (Phase 2):**
+- Sorted parcel list: [`screenshots/04_sorting.png`](screenshots/04_sorting.png)
+- Dynamic Programming table: [`screenshots/05_dp_table.png`](screenshots/05_dp_table.png)
+- Selected parcels & packing result: [`screenshots/06_packing_result.png`](screenshots/06_packing_result.png)
 
-## 4. Phase 3 — Route maker and graph processing
+## 4. Phase 3 — Route Maker and Graph Processing
 
-Dijkstra starts with the depot distance set to zero and every other distance set to infinity. A min-heap repeatedly supplies the next smallest tentative distance. Relaxation updates neighboring distances if a shorter route is found. Parent pointers reconstruct real road paths. The distance and parent maps are cached for each required stop.
+Dijkstra starts with the source distance set to `0` and every other distance set to infinity (`inf`). A min-heap (`heapq`) repeatedly pops the vertex with the smallest tentative distance. Edge relaxation updates neighbor distances when a shorter path is found, and `parents` pointers reconstruct physical road paths. Both distance and parent maps are cached for the depot and each required delivery stop (`[0, 1, 2, 3, 5, 6]`).
 
 | Destination node | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Shortest distance from depot | 0 | 5 | 8 | 4 | 9 | 13 | 13 |
 
-The nearest-neighbor method begins at the depot, chooses the nearest unvisited selected destination, and repeats until all are visited. The final leg returns to the depot.
+The nearest-neighbor heuristic starts at depot `0`, selects the closest unvisited delivery stop (breaking distance ties by smaller node ID), and returns to the depot after visiting all stops:
 
-- Delivery order: 0 → 3 → 2 → 1 → 5 → 6 → 0
-- Distance: 4 + 6 + 3 + 11 + 2 + 13 = 39 units
-- Expanded road path: 0 → 3 → 2 → 1 → 2 → 5 → 6 → 3 → 0
+- **Delivery order:** `0 -> 3 -> 2 -> 1 -> 5 -> 6 -> 0`
+- **Total route length:** `4 + 6 + 3 + 11 + 2 + 13 = 39 units`
+- **Expanded physical road path:** `0 -> 3 -> 2 -> 1 -> 2 -> 5 -> 6 -> 3 -> 0`
 
-Each required customer location appears once in the planned delivery order. The expanded path can revisit intermediary roads and locations. Nearest-neighbor is an approximation and does not guarantee an optimal TSP tour.
+Each required customer location appears once in the planned delivery order, while the expanded road path can revisit intermediary nodes (`2`, `3`) when travelling along shortest paths. Nearest-neighbor is a greedy approximation and does not guarantee a globally optimal TSP tour.
 
-*Insert Figures 6–7: shortest paths and delivery route.*
+**Evidence (Phase 3):**
+- Dijkstra shortest paths & matrix: [`screenshots/07_dijkstra.png`](screenshots/07_dijkstra.png)
+- Final TSP route & expanded path: [`screenshots/08_tsp_route.png`](screenshots/08_tsp_route.png)
 
-## 5. Phase 4 — Performance testing and optimization
+## 5. Phase 4 — Performance Testing and Optimization
 
-The benchmark script creates five reproducible datasets (10, 50, 100, 200 and 400 parcels) with connected road graphs of up to 500 nodes. It measures each major step using perf_counter, taking the best of three runs in milliseconds. The program also compares Python's built-in sort and a memory-efficient 1D knapsack with the manual algorithms.
+The benchmark script (`performance.py`) generates five seeded connected datasets (10, 50, 100, 200, and 400 parcels with up to 500 road nodes) and records the best of three runs in milliseconds via `time.perf_counter`. It also compares custom merge sort against Python's built-in `sorted()`, and 2D DP against space-optimized 1D DP (`max_priority_1d`).
 
-Nine unit tests cover sorting, optimal packing, zero capacity, the optimized DP, independent Floyd-Warshall distance verification, route length, duplicate destinations, unreachable nodes and no delivery stops. Five additional random small cases compare knapsack with exhaustive search. Larger benchmarks verify selected parcel values, capacity, route coverage and physical route lengths. All tests pass in the included execution evidence.
+Nine unit tests (`test_planner.py`) verify sorting order, optimal 2D packing, empty/zero-capacity edge cases, 1D DP equivalence, independent Floyd-Warshall distance verification, route length, duplicate delivery destinations, unreachable nodes, and zero delivery stops. Five random small trials compare knapsack DP against exhaustive brute-force search (`PASS`).
 
-Runtime measurements are in outputs/runtime_results.csv, with graphs in outputs/runtime_chart.png and outputs/comparison_chart.png. Insert a table from the same benchmark run used for screenshots.
+### Measured Benchmark Table (`outputs/runtime_results.csv`)
 
-- Merge sort scales in O(n log n), but the compiled built-in sort is often faster in practice.
-- The 2D DP consumes O(nW) memory; a 1D array reduces memory to O(W), but this implementation does not reconstruct the selected items.
-- Running Dijkstra from every needed stop adds significant cost. Caching parents avoids re-running Dijkstra during path reconstruction.
-- Nearest-neighbor works quickly with precomputed distances, but may generate unnecessarily long tours.
+| Parcels | Nodes | Capacity | Merge Sort (ms) | Built-in Sort (ms) | DP 2D (ms) | DP 1D (ms) | Dijkstra (ms) | TSP (ms) | Route Length | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | 15 | 20 | 0.036 | 0.005 | 0.109 | 0.035 | 0.202 | 0.010 | 47 | PASS |
+| 50 | 60 | 100 | 0.269 | 0.028 | 2.467 | 1.012 | 3.789 | 0.090 | 201 | PASS |
+| 100 | 120 | 200 | 1.020 | 0.090 | 12.968 | 5.304 | 18.357 | 0.388 | 484 | PASS |
+| 200 | 250 | 400 | 1.169 | 0.118 | 39.410 | 19.120 | 77.052 | 1.721 | 985 | PASS |
+| 400 | 500 | 800 | 3.377 | 0.362 | 170.440 | 84.191 | 346.543 | 5.203 | 1859 | PASS |
 
-Future improvements include 2-opt tour refinement, urgency-aware selection, deadline constraints, multiple vehicles and target-limited shortest-path searches.
+### Optimization Analysis
 
-*Insert Figures 8–11: unit tests, benchmark console, runtime chart, comparison chart.*
+- **Sorting:** Merge sort scales cleanly in `O(n log n)`, while Python's C-implemented Timsort (`sorted()`) runs ~9x faster at 400 parcels (0.362 ms vs. 3.377 ms).
+- **Knapsack space & speed:** 2D DP uses `O(nW)` memory to enable backtracking; 1D DP (`max_priority_1d`) cuts auxiliary space to `O(W)` and reduces runtime from 170.440 ms to 84.191 ms at 400 parcels (without item reconstruction).
+- **Graph shortest paths:** Running full single-source Dijkstra from the depot and all `k` stops is the primary runtime bottleneck (346.543 ms at 400 parcels). Caching `parents` avoids recomputing paths during route expansion.
+- **TSP routing:** Nearest-neighbor runs quickly (`5.203 ms` at 400 parcels) once distances are precomputed, though tour length can be improved.
 
-## 6. Phase 5 — Final demonstration
+Future improvements include **2-opt local search** for tour refinement, hard deadline constraints, multi-vehicle dispatch, and target-limited Dijkstra searches that stop early once all required stops are settled.
 
-The main.py program joins the complete pipeline and outputs the sorted parcels, DP table, packing plan, shortest-path information and approximate delivery route. The sample case produces five selected parcels with weight 16 kg and combined priority 220, and a tour of length 39 units.
+**Evidence (Phase 4):**
+- Unit test suite (`python -m unittest -v`): [`screenshots/09_correctness_tests.png`](screenshots/09_correctness_tests.png)
+- Benchmark & brute-force console output: [`screenshots/10_performance_testing.png`](screenshots/10_performance_testing.png)
+- Scaling runtime chart: [`screenshots/11_runtime_chart.png`](screenshots/11_runtime_chart.png)
+- 400-parcel algorithm comparison chart: [`screenshots/12_comparison_chart.png`](screenshots/12_comparison_chart.png)
 
-*Insert Figure 12: actual full demonstration output. Add your repository URL here after uploading.*
+## 6. Phase 5 — Final Report and Demonstration
 
-## 7. Limitations and conclusion
+The `main.py` program integrates Phases 1–3 and outputs the parcel/graph design, sorted parcels, DP table, optimal packing plan, shortest-path matrix, and approximate delivery tour. On `datasets/sample.json`, the planner selects 5 parcels (`16 / 16 kg`, priority `220`) and generates a closed route of length `39 units`.
 
-The system plans a single trip for a single vehicle. Deadlines influence parcel sorting; priority scores determine knapsack selection, so deadlines are not hard delivery guarantees. The nearest-neighbor route is an approximation. Disconnected delivery points are detected and reported rather than silently producing invalid routes.
+**Evidence (Phase 5):**
+- Full integrated execution (`python main.py`): [`screenshots/13_final_output.png`](screenshots/13_final_output.png)
 
-The project demonstrates the practical integration of sorting, dynamic programming, shortest paths and greedy approximation. The included correctness checks and repeatable performance tests provide evidence that the algorithms operate as intended on the tested inputs.
+## 7. Limitations and Conclusion
 
-## 8. How to run
+The system plans a single trip for a single vehicle. Deadlines guide the parcel sorting order, while knapsack selection maximizes priority scores, so deadlines are not enforced as hard constraints. The nearest-neighbor tour is an approximation rather than an exact TSP optimum, and disconnected stops raise a clear error instead of silently producing invalid routes.
+
+Overall, the project demonstrates the practical integration of divide-and-conquer sorting, dynamic programming, shortest-path graph algorithms, and greedy TSP approximation, supported by automated unit tests and empirical scaling benchmarks.
+
+## 8. How to Run
 
 Install Python 3.10+ and run the following in the project directory:
+
 ```bash
 python -m pip install -r requirements.txt
 python main.py

@@ -1,10 +1,61 @@
-# Mini Courier Planner — DAA Capstone
+# Mini Courier Planner — Design and Analysis of Algorithms (DAA) Capstone Project
 
-A Python-based delivery planner that prioritizes shipments, selects the best cargo for a capacity-limited vehicle, computes shortest paths on a road graph, and constructs an approximate closed delivery tour.
+**Author:** Sameer Mishra  
+**Roll Number:** 2501420044  
+**Course:** Design and Analysis of Algorithms (DAA)  
 
-## Setup
+A Python-based courier delivery planning system that models parcel logistics and road networks, prioritizes shipments with **Merge Sort**, selects the optimal vehicle cargo via **0/1 Knapsack Dynamic Programming**, computes shortest road paths using **Dijkstra's Algorithm**, and constructs an approximate closed delivery tour using **Nearest-Neighbor TSP**.
 
-Use Python 3.10 or later. Open this folder in VS Code and open a terminal.
+---
+
+## Project File Structure
+
+```text
+Mini_Courier_Planner/
+├── main.py                      # CLI entry point & full 5-phase pipeline orchestrator
+├── data.py                      # Phase 1: Parcel dataclass, JSON loader & graph validation
+├── sorting.py                   # Phase 2A: Stable Merge Sort (deadline asc, priority desc)
+├── packing.py                   # Phase 2B: 0/1 Knapsack DP (2D backtracking & 1D optimization)
+├── graph.py                     # Phase 3A: Min-heap Dijkstra & shortest-path reconstruction
+├── routing.py                   # Phase 3B: Nearest-neighbor TSP tour & road path expansion
+├── test_planner.py              # Phase 4: 9 unit tests (including Floyd-Warshall cross-check)
+├── performance.py               # Phase 4: Exhaustive DP verification, scaling benchmarks & charts
+├── requirements.txt             # Python dependencies (matplotlib)
+├── README.md                    # Phase-wise documentation & project guide
+├── PROJECT_REPORT.md            # Complete phase-wise DAA capstone report
+├── SCREENSHOT_GUIDE.md          # Original checklist reference
+├── datasets/
+│   ├── sample.json              # Sample 8-parcel, 7-node, 12-road dataset (16 kg capacity)
+│   └── large.json               # Larger reusable JSON dataset for route testing
+├── outputs/
+│   ├── runtime_results.csv      # Benchmark timings across 10–400 parcels
+│   ├── runtime_chart.png        # Scaling chart (runtime vs number of parcels)
+│   ├── comparison_chart.png     # Algorithm runtime comparison at 400 parcels
+│   ├── benchmark_output.txt     # Saved console benchmark reference
+│   ├── demo_output.txt          # Saved full pipeline reference output
+│   ├── large_route.txt          # Saved large dataset route output
+│   └── test_results.txt         # Saved unit test log
+└── screenshots/
+    ├── 01_parcel_data.png       # Phase 1: Parcel dataset table
+    ├── 02_graph_design.png      # Phase 1: Weighted adjacency list representation
+    ├── 03_system_workflow.png   # Phase 1: End-to-end system workflow diagram
+    ├── 04_sorting.png           # Phase 2: Merge sort output
+    ├── 05_dp_table.png          # Phase 2: 0/1 Knapsack DP table
+    ├── 06_packing_result.png    # Phase 2: Selected parcels, max priority & vehicle load
+    ├── 07_dijkstra.png          # Phase 3: Dijkstra shortest paths & stop distance matrix
+    ├── 08_tsp_route.png         # Phase 3: Nearest-neighbor TSP order & road path
+    ├── 09_correctness_tests.png # Phase 4: 9 passing unit tests
+    ├── 10_performance_testing.png # Phase 4: Brute-force trials & benchmark table
+    ├── 11_runtime_chart.png     # Phase 4: Runtime scaling chart
+    ├── 12_comparison_chart.png  # Phase 4: 400-parcel algorithm comparison chart
+    └── 13_final_output.png      # Phase 5: Complete integrated program output
+```
+
+---
+
+## Setup and Usage
+
+Requires **Python 3.10+** (`py` on Windows if `python` is not mapped).
 
 ```bash
 python -m pip install -r requirements.txt
@@ -13,9 +64,28 @@ python -m unittest -v
 python performance.py
 ```
 
-On Windows, replace `python` with `py` if necessary.
+### Stage-by-Stage Commands
 
-## Algorithm pipeline
+```bash
+python main.py --stage design   # Phase 1: Parcel data & weighted adjacency list
+python main.py --stage sort     # Phase 2A: Merge sort prioritization
+python main.py --stage pack     # Phase 2B: 0/1 Knapsack DP table & chosen cargo
+python main.py --stage paths    # Phase 3A: Dijkstra shortest paths & distance matrix
+python main.py --stage route    # Phase 3B: Nearest-neighbor TSP tour & road path
+python main.py --data datasets/large.json --stage route
+```
+
+---
+
+## Phase-Wise Implementation & Rubric Mapping
+
+### Phase 1 — Courier Problem Design and Planning
+
+- **Problem Design & Data Model (`data.py`, `datasets/sample.json`):**
+  - Each `Parcel` stores `id` (unique string), `weight` (positive integer kg), `priority` (non-negative integer), `deadline` (non-negative days), and `destination` (valid node ID excluding depot).
+  - The road network is modeled as an **undirected, non-negative weighted graph** stored as an adjacency list (`make_graph`), with node `0` designated as the `Depot`.
+  - Input validation checks positive parcel weights, unique IDs, valid destinations, non-negative road weights, and valid capacity (`16 kg` in `sample.json` with 8 parcels, 7 locations, and 12 roads).
+- **Algorithm Pipeline:**
 
 ```mermaid
 flowchart TD
@@ -28,61 +98,74 @@ flowchart TD
     F --> G[Route, distance and actual road path]
 ```
 
-| Phase | Implementation | Evidence |
-|---|---|---|
-| 1: Design | `data.py`, `datasets/sample.json` and design diagram | `python main.py --stage design` |
-| 2: Prioritization and packing | `sorting.py`, `packing.py` | `python main.py --stage sort`, `python main.py --stage pack` |
-| 3: Routing | `graph.py`, `routing.py` | `python main.py --stage paths`, `python main.py --stage route` |
-| 4: Testing and optimization | `test_planner.py`, `performance.py` | Test results, CSV and two plots under `outputs/` |
-| 5: Documentation and demonstration | `main.py`, README, `PROJECT_REPORT.md` | Full console output and screen captures |
+- **Evidence:** [`01_parcel_data.png`](screenshots/01_parcel_data.png), [`02_graph_design.png`](screenshots/02_graph_design.png), [`03_system_workflow.png`](screenshots/03_system_workflow.png)
 
-## Sample result
+---
 
-- Dataset: 8 parcels, 7 locations, 12 undirected roads; capacity 16 kg.
-- Sorted IDs: C103, C107, C104, C101, C108, C105, C102, C106.
-- Chosen parcels: C103, C107, C101, C108, C105.
-- Total weight: **16 kg / 16 kg**.
-- Maximum combined priority: **220**.
-- Route: **0 → 3 → 2 → 1 → 5 → 6 → 0**.
-- Route length: **39 units** (nearest-neighbor approximation).
-- Full road path: 0 → 3 → 2 → 1 → 2 → 5 → 6 → 3 → 0.
+### Phase 2 — Package Prioritization and Box Filling
 
-## Complexity
+- **Prioritization (`sorting.py`):**
+  - Implemented a custom recursive, stable **Merge Sort** (`O(n log n)` time, `O(n)` space) using `parcel_key(parcel) = (parcel.deadline, -parcel.priority)` so urgent parcels appear first and ties break in favor of higher priority.
+  - Sample sorted order: `C103 -> C107 -> C104 -> C101 -> C108 -> C105 -> C102 -> C106`.
+- **Box Filling (`packing.py`):**
+  - Because parcels cannot be split, **0/1 Knapsack Dynamic Programming** (`select_parcels`) builds a 2D table `dp[i][w]` (`O(nW)` time and space) and backtracks to recover the optimal subset.
+  - Sample optimal selection: `C103`, `C107`, `C101`, `C108`, `C105` -> **16 / 16 kg**, maximum combined priority **220**.
+  - Also provides `max_priority_1d` (`O(W)` auxiliary space) for memory optimization comparison.
+- **Evidence:** [`04_sorting.png`](screenshots/04_sorting.png), [`05_dp_table.png`](screenshots/05_dp_table.png), [`06_packing_result.png`](screenshots/06_packing_result.png)
 
-| Algorithm | Time | Auxiliary space |
-|---|---|---|
-| Merge sort | O(n log n) | O(n) |
-| 0/1 knapsack (2D) | O(nW) | O(nW) |
-| 0/1 knapsack (1D, value only) | O(nW) | O(W) |
-| Heap Dijkstra, one source | O((V+E) log V) on simple graphs | O(V+E) worst case for heap |
-| Dijkstra from depot and k stops | O((k+1)(V+E) log V) | O((k+1)V + E) including cached tables and heap |
-| Nearest-neighbor tour, given distances | O(k²) | O(k) |
+---
 
-Here n = parcels, W = integer vehicle capacity, V = road nodes, E = roads and k = distinct selected destinations. The route is approximate, whereas the packing objective is solved exactly.
+### Phase 3 — Route Maker and Graph Processing
 
-## Other input and screenshot commands
+- **Shortest Paths (`graph.py`):**
+  - **Dijkstra's Algorithm** (`dijkstra`) uses a `heapq` min-heap (`O((V+E) log V)` per source on simple graphs) to compute shortest distances and `parents` maps from the depot and each distinct selected delivery stop (`distance_matrix`, caching results for `O((k+1)(V+E) log V)` total time).
+- **Overall Delivery Route (`routing.py`):**
+  - `delivery_points` extracts unique destination nodes (`[1, 2, 3, 5, 6]` for the sample).
+  - **Nearest-Neighbor TSP** (`nearest_neighbor`, `O(k²)`) greedily visits the closest unvisited stop (breaking ties deterministically by node ID) and returns to the depot:
+    - Delivery order: `0 -> 3 -> 2 -> 1 -> 5 -> 6 -> 0`
+    - Total route length: **39 units** (`4 + 6 + 3 + 11 + 2 + 13`)
+    - Expanded physical road path (`expand_route`): `0 -> 3 -> 2 -> 1 -> 2 -> 5 -> 6 -> 3 -> 0`
+- **Evidence:** [`07_dijkstra.png`](screenshots/07_dijkstra.png), [`08_tsp_route.png`](screenshots/08_tsp_route.png)
 
-```bash
-python main.py --stage design
-python main.py --stage sort
-python main.py --stage pack
-python main.py --stage paths
-python main.py --stage route
-python main.py --data datasets/large.json --stage route
-```
+---
 
-The performance script generates seeded connected graphs and datasets containing 10, 50, 100, 200 and 400 parcels. The large JSON dataset is an additional reusable input. Runtime depends on the computer, so rerun the benchmark and use the generated results from the same run in your report.
+### Phase 4 — Performance Testing and Optimization
 
-## Limitations
+- **Correctness Verification (`test_planner.py`, `performance.py`):**
+  - `python -m unittest -v` runs **9 unit tests** covering merge sort ordering, optimal 2D packing, empty/zero-capacity edge cases, 1D DP equivalence, Dijkstra vs. independent Floyd-Warshall verification, tour length, duplicate delivery points, unreachable destinations, and zero delivery stops.
+  - `performance.py` cross-checks 2D DP against exhaustive brute-force search across 5 random trials (`PASS`) and verifies capacity, priority, stop coverage, and road-path consistency at every scale.
+- **Scaling Benchmark Results (best of 3 runs via `perf_counter`, from `outputs/runtime_results.csv`):**
 
-- Sorting makes urgency visible, but selection maximizes the supplied priority scores: a deadline is not a hard constraint.
-- One vehicle, one trip, positive integer parcel weights, non-negative road lengths.
-- Nearest-neighbor does not guarantee the globally shortest tour.
-- Unreachable stops are detected and reported; the planner does not automatically choose a different parcel set.
-- The physical road path can revisit an intermediate node even when each planned delivery stop appears once in the tour.
+| Parcels | Nodes | Capacity | Merge Sort (ms) | Built-in Sort (ms) | DP 2D (ms) | DP 1D (ms) | Dijkstra (ms) | TSP (ms) | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | 15 | 20 | 0.036 | 0.005 | 0.109 | 0.035 | 0.202 | 0.010 | PASS |
+| 50 | 60 | 100 | 0.269 | 0.028 | 2.467 | 1.012 | 3.789 | 0.090 | PASS |
+| 100 | 120 | 200 | 1.020 | 0.090 | 12.968 | 5.304 | 18.357 | 0.388 | PASS |
+| 200 | 250 | 400 | 1.169 | 0.118 | 39.410 | 19.120 | 77.052 | 1.721 | PASS |
+| 400 | 500 | 800 | 3.377 | 0.362 | 170.440 | 84.191 | 346.543 | 5.203 | PASS |
 
-Future improvements: deadline-aware packing and routing, 2-opt local improvement, multiple vehicles, and target-limited Dijkstra searches.
+- **Complexity & Optimization Observations:**
 
-## Submission
+| Algorithm | Time | Auxiliary Space | Optimization Notes |
+|---|---|---|---|
+| Merge sort | `O(n log n)` | `O(n)` | Predictable scaling; Python's C-compiled Timsort is faster in wall-clock time |
+| 0/1 Knapsack (2D) | `O(nW)` | `O(nW)` | Needed for item backtracking; 1D DP cuts space to `O(W)` and roughly halves runtime |
+| Dijkstra (depot + `k` stops) | `O((k+1)(V+E) log V)` | `O((k+1)V + E)` | Dominant bottleneck at 400 parcels (346.54 ms); target-limited stopping or A* could trim work |
+| Nearest-neighbor TSP | `O(k²)` | `O(k)` | Fast greedy tour; adding 2-opt local search improves tour quality |
 
-Use the code as a learning and adaptation starting point. Run it yourself, understand each implementation, record your own output screenshots, and complete the report draft with your details according to your course's rules. See `SCREENSHOT_GUIDE.md`.
+- **Evidence:** [`09_correctness_tests.png`](screenshots/09_correctness_tests.png), [`10_performance_testing.png`](screenshots/10_performance_testing.png), [`11_runtime_chart.png`](screenshots/11_runtime_chart.png), [`12_comparison_chart.png`](screenshots/12_comparison_chart.png)
+
+---
+
+### Phase 5 — Final Report and Demonstration
+
+- `main.py` integrates Phases 1–3 into a unified CLI demonstration (`python main.py`), producing the complete parcel summary, sorted order, DP table, optimal cargo (`16 / 16 kg`, priority `220`), Dijkstra matrix, and final tour (`39 units`).
+- Complete written analysis is available in [`PROJECT_REPORT.md`](PROJECT_REPORT.md).
+- **Evidence:** [`13_final_output.png`](screenshots/13_final_output.png)
+
+---
+
+## Limitations & Future Improvements
+
+- **Limitations:** Single vehicle and single trip; deadlines influence sorting order while knapsack maximizes priority score (deadlines are not hard constraints); nearest-neighbor TSP is an approximation and does not guarantee the globally shortest tour; unreachable stops raise an explicit error rather than re-selecting parcels.
+- **Future Improvements:** 2-opt tour refinement, hard deadline constraints or time-window routing, multi-vehicle dispatch, and early-exit / target-limited Dijkstra searches.
