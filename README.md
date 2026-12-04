@@ -98,7 +98,16 @@ flowchart TD
     F --> G[Route, distance and actual road path]
 ```
 
-- **Evidence:** [`01_parcel_data.png`](screenshots/01_parcel_data.png), [`02_graph_design.png`](screenshots/02_graph_design.png), [`03_system_workflow.png`](screenshots/03_system_workflow.png)
+- **Screenshots (Phase 1):**
+
+  **1. Parcel Dataset (`python main.py --stage design`)**  
+  ![Parcel Data](screenshots/01_parcel_data.png)
+
+  **2. Weighted Adjacency List (`python main.py --stage design`)**  
+  ![Graph Design](screenshots/02_graph_design.png)
+
+  **3. System Workflow Diagram**  
+  ![System Workflow](screenshots/03_system_workflow.png)
 
 ---
 
@@ -111,7 +120,16 @@ flowchart TD
   - Because parcels cannot be split, **0/1 Knapsack Dynamic Programming** (`select_parcels`) builds a 2D table `dp[i][w]` (`O(nW)` time and space) and backtracks to recover the optimal subset.
   - Sample optimal selection: `C103`, `C107`, `C101`, `C108`, `C105` -> **16 / 16 kg**, maximum combined priority **220**.
   - Also provides `max_priority_1d` (`O(W)` auxiliary space) for memory optimization comparison.
-- **Evidence:** [`04_sorting.png`](screenshots/04_sorting.png), [`05_dp_table.png`](screenshots/05_dp_table.png), [`06_packing_result.png`](screenshots/06_packing_result.png)
+- **Screenshots (Phase 2):**
+
+  **4. Merge Sort Output (`python main.py --stage sort`)**  
+  ![Merge Sort](screenshots/04_sorting.png)
+
+  **5. 0/1 Knapsack DP Table (`python main.py --stage pack`)**  
+  ![DP Table](screenshots/05_dp_table.png)
+
+  **6. Selected Parcels & Optimal Load (`python main.py --stage pack`)**  
+  ![Packing Result](screenshots/06_packing_result.png)
 
 ---
 
@@ -125,7 +143,13 @@ flowchart TD
     - Delivery order: `0 -> 3 -> 2 -> 1 -> 5 -> 6 -> 0`
     - Total route length: **39 units** (`4 + 6 + 3 + 11 + 2 + 13`)
     - Expanded physical road path (`expand_route`): `0 -> 3 -> 2 -> 1 -> 2 -> 5 -> 6 -> 3 -> 0`
-- **Evidence:** [`07_dijkstra.png`](screenshots/07_dijkstra.png), [`08_tsp_route.png`](screenshots/08_tsp_route.png)
+- **Screenshots (Phase 3):**
+
+  **7. Dijkstra Shortest Paths & Distance Matrix (`python main.py --stage paths`)**  
+  ![Dijkstra Shortest Paths](screenshots/07_dijkstra.png)
+
+  **8. Nearest-Neighbor TSP Route & Road Path (`python main.py --stage route`)**  
+  ![TSP Route](screenshots/08_tsp_route.png)
 
 ---
 
@@ -153,7 +177,19 @@ flowchart TD
 | Dijkstra (depot + `k` stops) | `O((k+1)(V+E) log V)` | `O((k+1)V + E)` | Dominant bottleneck at 400 parcels (346.54 ms); target-limited stopping or A* could trim work |
 | Nearest-neighbor TSP | `O(k²)` | `O(k)` | Fast greedy tour; adding 2-opt local search improves tour quality |
 
-- **Evidence:** [`09_correctness_tests.png`](screenshots/09_correctness_tests.png), [`10_performance_testing.png`](screenshots/10_performance_testing.png), [`11_runtime_chart.png`](screenshots/11_runtime_chart.png), [`12_comparison_chart.png`](screenshots/12_comparison_chart.png)
+- **Screenshots (Phase 4):**
+
+  **9. Unit Test Suite (`python -m unittest -v`)**  
+  ![Correctness Tests](screenshots/09_correctness_tests.png)
+
+  **10. Benchmark & Brute-Force Verification (`python performance.py`)**  
+  ![Performance Testing](screenshots/10_performance_testing.png)
+
+  **11. Runtime Scaling Chart (`outputs/runtime_chart.png`)**  
+  ![Runtime Chart](screenshots/11_runtime_chart.png)
+
+  **12. Algorithm Runtime Comparison at 400 Parcels (`outputs/comparison_chart.png`)**  
+  ![Comparison Chart](screenshots/12_comparison_chart.png)
 
 ---
 
@@ -161,7 +197,10 @@ flowchart TD
 
 - `main.py` integrates Phases 1–3 into a unified CLI demonstration (`python main.py`), producing the complete parcel summary, sorted order, DP table, optimal cargo (`16 / 16 kg`, priority `220`), Dijkstra matrix, and final tour (`39 units`).
 - Complete written analysis is available in [`PROJECT_REPORT.md`](PROJECT_REPORT.md).
-- **Evidence:** [`13_final_output.png`](screenshots/13_final_output.png)
+- **Screenshot (Phase 5):**
+
+  **13. Complete End-to-End Execution (`python main.py`)**  
+  ![Final Output](screenshots/13_final_output.png)
 
 ---
 
