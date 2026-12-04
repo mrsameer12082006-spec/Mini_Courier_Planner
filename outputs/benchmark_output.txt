@@ -1,0 +1,20 @@
+PHASE 4: PERFORMANCE AND CORRECTNESS TESTING
+
+Knapsack DP vs exhaustive search
+Trial 1: DP=396, Brute force=396, PASS
+Trial 2: DP=314, Brute force=314, PASS
+Trial 3: DP=360, Brute force=360, PASS
+Trial 4: DP=367, Brute force=367, PASS
+Trial 5: DP=328, Brute force=328, PASS
+
+Test sizes: 10, 50, 100, 200, 400 parcels
+Times (ms) are best of three runs. Exact timings vary by computer.
+Parcels Nodes     Merge  Built-in     DP 2D     DP 1D  Dijkstra       TSP  Status
+     10    15     0.008     0.001     0.029     0.016     0.057     0.003  PASS
+     50    60     0.060     0.005     0.755     0.482     0.980     0.023  PASS
+    100   120     0.143     0.012     3.390     2.091     3.959     0.086  PASS
+    200   250     0.335     0.027    15.591     9.517    20.538     0.316  PASS
+    400   500     0.702     0.074    60.083    36.781    84.762     1.276  PASS
+
+Saved runtime_results.csv, runtime_chart.png, comparison_chart.png in outputs/
+All performance and correctness checks passed.

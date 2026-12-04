@@ -1,0 +1,14 @@
+test_1d_optimization (test_planner.CourierTests.test_1d_optimization) ... ok
+test_delivery_tour (test_planner.CourierTests.test_delivery_tour) ... ok
+test_duplicate_delivery_point (test_planner.CourierTests.test_duplicate_delivery_point) ... ok
+test_empty_and_zero_capacity (test_planner.CourierTests.test_empty_and_zero_capacity) ... ok
+test_no_delivery_stops (test_planner.CourierTests.test_no_delivery_stops) ... ok
+test_optimal_packing (test_planner.CourierTests.test_optimal_packing) ... ok
+test_shortest_paths (test_planner.CourierTests.test_shortest_paths) ... ok
+test_sorting (test_planner.CourierTests.test_sorting) ... ok
+test_unreachable_destination (test_planner.CourierTests.test_unreachable_destination) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.004s
+
+OK

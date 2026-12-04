@@ -1,0 +1,16 @@
+{
+  "capacity": 16,
+  "depot": 0,
+  "locations": {"0": "Depot", "1": "North Market", "2": "City Hospital", "3": "Lake Road", "4": "Tech Park", "5": "Green Colony", "6": "Railway Station"},
+  "parcels": [
+    {"id": "C101", "weight": 4, "priority": 45, "deadline": 2, "destination": 1},
+    {"id": "C102", "weight": 6, "priority": 60, "deadline": 4, "destination": 2},
+    {"id": "C103", "weight": 3, "priority": 55, "deadline": 1, "destination": 3},
+    {"id": "C104", "weight": 5, "priority": 58, "deadline": 2, "destination": 4},
+    {"id": "C105", "weight": 2, "priority": 30, "deadline": 3, "destination": 5},
+    {"id": "C106", "weight": 7, "priority": 70, "deadline": 5, "destination": 6},
+    {"id": "C107", "weight": 4, "priority": 50, "deadline": 1, "destination": 2},
+    {"id": "C108", "weight": 3, "priority": 40, "deadline": 3, "destination": 6}
+  ],
+  "roads": [[0,1,5],[0,2,9],[0,3,4],[1,2,3],[1,4,7],[2,3,6],[2,5,8],[3,4,5],[3,6,9],[4,5,4],[4,6,6],[5,6,2]]
+}
